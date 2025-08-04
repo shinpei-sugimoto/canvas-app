@@ -11,6 +11,7 @@ class WebsiteCanvas {
     this.currentTool = 'pen';
     this.currentColor = '#000000';
     this.brushSize = 3;
+    this.eraserSize = 15;
     this.lastX = 0;
     this.lastY = 0;
     this.drawings = [];
@@ -81,9 +82,14 @@ class WebsiteCanvas {
         <input type="color" id="color-picker" value="#000000">
       </div>
       <div class="tool-group">
-        <label>サイズ</label>
+        <label>ペンサイズ</label>
         <input type="range" id="brush-size" min="1" max="20" value="3">
         <div class="size-display">3px</div>
+      </div>
+      <div class="tool-group">
+        <label>消しゴムサイズ</label>
+        <input type="range" id="eraser-size" min="5" max="80" value="15">
+        <div class="eraser-size-display">15px</div>
       </div>
       <div class="tool-group">
         <button id="reset-canvas" class="reset-btn">描画をリセット</button>
@@ -126,6 +132,14 @@ class WebsiteCanvas {
       sizeDisplay.textContent = `${this.brushSize}px`;
     });
     
+    // Eraser size
+    const eraserSize = panel.querySelector('#eraser-size');
+    const eraserSizeDisplay = panel.querySelector('.eraser-size-display');
+    eraserSize.addEventListener('input', (e) => {
+      this.eraserSize = parseInt(e.target.value);
+      eraserSizeDisplay.textContent = `${this.eraserSize}px`;
+    });
+    
     // Reset canvas button
     const resetButton = panel.querySelector('#reset-canvas');
     resetButton.addEventListener('click', () => {
@@ -150,6 +164,10 @@ class WebsiteCanvas {
     this.canvas.addEventListener('touchstart', this.handleTouch.bind(this));
     this.canvas.addEventListener('touchmove', this.handleTouch.bind(this));
     this.canvas.addEventListener('touchend', this.stopDrawing.bind(this));
+    
+    // Eraser preview on hover
+    this.canvas.addEventListener('mousemove', this.showEraserPreview.bind(this));
+    this.canvas.addEventListener('mouseleave', this.hideEraserPreview.bind(this));
   }
 
   handleTouch(e) {
@@ -175,8 +193,11 @@ class WebsiteCanvas {
       this.ctx.beginPath();
       this.ctx.moveTo(this.lastX, this.lastY);
     } else if (this.currentTool === 'eraser') {
+      // 消しゴムの開始点を記録
+      this.ctx.globalCompositeOperation = 'destination-out';
       this.ctx.beginPath();
-      this.ctx.moveTo(this.lastX, this.lastY);
+      this.ctx.arc(this.lastX, this.lastY, this.eraserSize, 0, Math.PI * 2);
+      this.ctx.fill();
     } else if (['line', 'rectangle', 'circle'].includes(this.currentTool)) {
       this.previewCtx.clearRect(0, 0, this.previewCanvas.width, this.previewCanvas.height);
     }
@@ -201,9 +222,25 @@ class WebsiteCanvas {
       this.ctx.moveTo(currentX, currentY);
     } else if (this.currentTool === 'eraser') {
       this.ctx.globalCompositeOperation = 'destination-out';
+      this.ctx.lineWidth = this.eraserSize * 2;
+      this.ctx.lineCap = 'round';
+      this.ctx.lineJoin = 'round';
       this.ctx.beginPath();
-      this.ctx.arc(currentX, currentY, this.brushSize, 0, Math.PI * 2);
-      this.ctx.fill();
+      this.ctx.moveTo(this.lastX, this.lastY);
+      this.ctx.lineTo(currentX, currentY);
+      this.ctx.stroke();
+      this.lastX = currentX;
+      this.lastY = currentY;
+      
+      // Show eraser preview even while drawing
+      this.previewCtx.clearRect(0, 0, this.previewCanvas.width, this.previewCanvas.height);
+      this.previewCtx.strokeStyle = '#ff0000';
+      this.previewCtx.lineWidth = 2;
+      this.previewCtx.globalAlpha = 0.5;
+      this.previewCtx.beginPath();
+      this.previewCtx.arc(currentX, currentY, this.eraserSize, 0, Math.PI * 2);
+      this.previewCtx.stroke();
+      this.previewCtx.globalAlpha = 1.0;
     } else if (['line', 'rectangle', 'circle'].includes(this.currentTool)) {
       this.updatePreview(currentX, currentY);
     }
@@ -367,6 +404,34 @@ class WebsiteCanvas {
     }
     
     this.previewCtx.globalAlpha = 1.0;
+  }
+  
+  showEraserPreview(e) {
+    if (!this.isExtensionActive || !this.isDrawingMode || this.currentTool !== 'eraser') {
+      return;
+    }
+    
+    const rect = this.canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    // Clear previous preview
+    this.previewCtx.clearRect(0, 0, this.previewCanvas.width, this.previewCanvas.height);
+    
+    // Draw eraser preview circle
+    this.previewCtx.strokeStyle = '#ff0000';
+    this.previewCtx.lineWidth = 2;
+    this.previewCtx.globalAlpha = 0.5;
+    this.previewCtx.beginPath();
+    this.previewCtx.arc(x, y, this.eraserSize, 0, Math.PI * 2);
+    this.previewCtx.stroke();
+    this.previewCtx.globalAlpha = 1.0;
+  }
+  
+  hideEraserPreview() {
+    if (this.currentTool === 'eraser' && !this.isDrawing) {
+      this.previewCtx.clearRect(0, 0, this.previewCanvas.width, this.previewCanvas.height);
+    }
   }
 }
 
