@@ -1,0 +1,165 @@
+/* Canvas overlay styles */
+#website-canvas-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999999;
+  pointer-events: none;
+}
+
+#website-canvas-overlay.drawing-mode {
+  pointer-events: all;
+}
+
+#website-canvas-overlay canvas {
+  cursor: crosshair;
+}
+
+/* Drawing tools panel */
+#canvas-tools-panel {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: white;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 1000000;
+  font-family: Arial, sans-serif;
+  display: none;
+}
+
+#canvas-tools-panel.active {
+  display: block;
+}
+
+.tool-group {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.tool-group:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.mode-toggle {
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.mode-buttons {
+  display: flex;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: none;
+  background: #f8f8f8;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.mode-btn.active {
+  background: #4CAF50;
+  color: white;
+}
+
+.mode-btn:hover:not(.active) {
+  background: #eee;
+}
+
+.tool-group label {
+  display: block;
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.tool-buttons {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.tool-btn {
+  width: 35px;
+  height: 35px;
+  border: 2px solid #ddd;
+  background: white;
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.tool-btn.active {
+  border-color: #4CAF50;
+  background: #f0f8f0;
+}
+
+.tool-btn:hover {
+  border-color: #999;
+}
+
+#color-picker {
+  width: 40px;
+  height: 30px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+#brush-size {
+  width: 100%;
+  margin-top: 5px;
+}
+
+.size-display {
+  font-size: 11px;
+  color: #666;
+  text-align: center;
+  margin-top: 3px;
+}
+
+/* Site interaction blocking overlay */
+#site-interaction-blocker {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999998;
+  background: transparent;
+  pointer-events: none;
+}
+
+#site-interaction-blocker.active {
+  pointer-events: all;
+}
+
+/* Preview overlay for shape tools */
+#canvas-preview-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999997;
+  pointer-events: none;
+}
+
+#canvas-preview-overlay canvas {
+  pointer-events: none;
+}
