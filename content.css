@@ -13,8 +13,13 @@
   pointer-events: all;
 }
 
-#website-canvas-overlay canvas {
+#website-canvas-overlay.drawing-mode canvas {
   cursor: crosshair;
+}
+
+#website-canvas-overlay:not(.drawing-mode) canvas {
+  cursor: default;
+  pointer-events: none;
 }
 
 /* Drawing tools panel */
@@ -131,6 +136,24 @@
   color: #666;
   text-align: center;
   margin-top: 3px;
+}
+
+.reset-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border: 2px solid #ff6b6b;
+  background: #ffe0e1;
+  color: #d63031;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+
+.reset-btn:hover {
+  background: #ff7675;
+  color: white;
 }
 
 /* Site interaction blocking overlay */

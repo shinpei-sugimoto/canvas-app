@@ -85,6 +85,9 @@ class WebsiteCanvas {
         <input type="range" id="brush-size" min="1" max="20" value="3">
         <div class="size-display">3px</div>
       </div>
+      <div class="tool-group">
+        <button id="reset-canvas" class="reset-btn">描画をリセット</button>
+      </div>
     `;
     
     document.body.appendChild(panel);
@@ -121,6 +124,12 @@ class WebsiteCanvas {
     brushSize.addEventListener('input', (e) => {
       this.brushSize = parseInt(e.target.value);
       sizeDisplay.textContent = `${this.brushSize}px`;
+    });
+    
+    // Reset canvas button
+    const resetButton = panel.querySelector('#reset-canvas');
+    resetButton.addEventListener('click', () => {
+      this.clearCanvas();
     });
   }
 
@@ -280,17 +289,17 @@ class WebsiteCanvas {
   }
 
   loadDrawings() {
+    // リロード時は描画をリセット（ロードしない）
+    this.clearStoredDrawings();
+  }
+
+  clearStoredDrawings() {
     const url = window.location.href;
     
     chrome.storage.local.get(['canvasDrawings'], (result) => {
       const drawings = result.canvasDrawings || {};
-      if (drawings[url]) {
-        const img = new Image();
-        img.onload = () => {
-          this.ctx.drawImage(img, 0, 0);
-        };
-        img.src = drawings[url];
-      }
+      delete drawings[url];
+      chrome.storage.local.set({ canvasDrawings: drawings });
     });
   }
 
@@ -300,11 +309,14 @@ class WebsiteCanvas {
   
   updateDrawingMode() {
     const blocker = document.getElementById('site-interaction-blocker');
+    const overlay = document.getElementById('website-canvas-overlay');
     
     if (this.isExtensionActive && this.isDrawingMode) {
       blocker.classList.add('active');
+      overlay.classList.add('drawing-mode');
     } else {
       blocker.classList.remove('active');
+      overlay.classList.remove('drawing-mode');
     }
   }
   
